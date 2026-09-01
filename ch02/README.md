@@ -1,7 +1,7 @@
 # Chapter 2: 处理文本数据
 **Data preparation & sampling**
-1. 准备 LLM 使用的嵌入
-    - 将文本拆分为单词
+1. LLM Word Embedding
+    - 文本分词(将文本拆分为tokens)
     - 将单词转换为token
     - 将token转化为嵌入向量
 3. 字节对编码
