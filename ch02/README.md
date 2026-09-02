@@ -2,10 +2,10 @@
 **Data preparation & sampling**
 1. LLM Word Embedding
     - 文本分词(将文本拆分为tokens)
-    - 将单词转换为token
-    - 将token转化为嵌入向量
-3. 字节对编码
-4. 实现一个采样和数据加载策略
+    - 将tokens转换为token IDs
+    - 添加特殊上下文token
+2. 字节对编码
+3. 实现一个采样和数据加载策略
 ## Book Content
 - 2.1 理解词嵌入
 - 2.2 文本分词
