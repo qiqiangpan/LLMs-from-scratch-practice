@@ -1,11 +1,11 @@
 # Chapter 2: 处理文本数据
 **Data preparation & sampling**
-1. LLM Word Embedding
+1. Creat LLM Tokenizer 
     - 文本分词(将文本拆分为tokens)
     - 将tokens转换为token IDs
     - 添加特殊上下文token
-2. 字节对编码
-3. 实现一个采样和数据加载策略
+    - 字节对编码
+2. 实现一个采样和数据加载策略
 ## Book Content
 - 2.1 理解词嵌入
 - 2.2 文本分词
