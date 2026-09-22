@@ -12,11 +12,10 @@
 
 > 链式法则本质：深层网络的梯度是**多层导数连续相乘**，这是梯度消失、梯度爆炸的根本成因。
 
-网络数据流：输入 → 层1 → 层2 → 层3 → … → 层N → 输出loss
+网络数据流：输入 → 层1 → 层2 → 层3 → … → 层N → 输出loss  
 反向传播数据流：loss → 层 N 梯度 → 层 N‑1 梯度 → … →层 1 梯度
 $$
-\frac{\partial Loss}{\partial W_1}
-=
+\frac{\partial Loss}{\partial W_1} =
 \frac{\partial Loss}{\partial O_N}
 \cdot
 \frac{\partial O_N}{\partial O_{N-1}}
