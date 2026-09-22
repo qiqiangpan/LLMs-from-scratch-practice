@@ -14,6 +14,7 @@
 
 网络数据流：输入 → 层1 → 层2 → 层3 → … → 层N → 输出loss  
 反向传播数据流：loss → 层 N 梯度 → 层 N‑1 梯度 → … →层 1 梯度
+
 $$
 \frac{\partial Loss}{\partial W_1} =
 \frac{\partial Loss}{\partial O_N}
