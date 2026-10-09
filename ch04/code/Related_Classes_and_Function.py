@@ -1,10 +1,13 @@
-# 把 ch04/code/ch04.ipynb 中定义的
-# GPTModel类、TransformerBlock类、LayerNorm类、FeedForward类和GELU类
-# 提取到 `GPTModel.py` 文件
+# GPTModel类：ch04/code/ch04.ipynb
+# TransformerBlock类：ch04/code/ch04.ipynb
+# LayerNorm类：ch04/code/ch04.ipynb
+# FeedForward类：ch04/code/ch04.ipynb
+# GELU类：ch04/code/ch04.ipynb
+# MultiHeadAttention类：ch03/code/ch03.ipynb
 
-# 把 ch03/code/ch03.ipynb中定义的MultiHeadAttention类提取到`GPTModel.py`文件
+# generate_text_simple方法：ch04/code/ch04.ipynb
 
-# 便于 ch05/code/ch05.ipynb 导入 GPTModel 类
+# 便于 ch05/code/ch05.ipynb 导入相关类和方法
 
 import torch
 import torch.nn as nn
@@ -68,6 +71,44 @@ class TransformerBlock(nn.Module):
         x = x + shortcut  # Add the original input back
 
         return x
+
+# LayerNorm类
+class LayerNorm(nn.Module):
+    def __init__(self, emb_dim):
+        super().__init__()
+        self.eps = 1e-5 # 归一化过程中加到方差上，防止出现除零错误
+        self.scale = nn.Parameter(torch.ones(emb_dim))
+        self.shift = nn.Parameter(torch.zeros(emb_dim))
+
+    def forward(self, x):
+        mean = x.mean(dim=-1, keepdim=True)
+        var = x.var(dim=-1, keepdim=True, unbiased=False)
+        norm_x = (x - mean) / torch.sqrt(var + self.eps)
+        return self.scale * norm_x + self.shift
+
+# FeedForward类
+class FeedForward(nn.Module):
+    def __init__(self, cfg):
+        super().__init__()
+        self.layers = nn.Sequential(
+            nn.Linear(cfg["emb_dim"], 4 * cfg["emb_dim"]),
+            GELU(),
+            nn.Linear(4 * cfg["emb_dim"], cfg["emb_dim"]),
+        )
+
+    def forward(self, x):
+        return self.layers(x)
+
+# GELU类
+class GELU(nn.Module):
+    def __init__(self):
+        super().__init__()
+
+    def forward(self, x):
+        return 0.5 * x * (1 + torch.tanh(
+            torch.sqrt(torch.tensor(2.0 / torch.pi)) *
+            (x + 0.044715 * torch.pow(x, 3))
+        ))
 
 # MultiHeadAttention类
 class MultiHeadAttention(nn.Module):
@@ -134,40 +175,33 @@ class MultiHeadAttention(nn.Module):
 
         return context_vec
 
-# LayerNorm类
-class LayerNorm(nn.Module):
-    def __init__(self, emb_dim):
-        super().__init__()
-        self.eps = 1e-5 # 归一化过程中加到方差上，防止出现除零错误
-        self.scale = nn.Parameter(torch.ones(emb_dim))
-        self.shift = nn.Parameter(torch.zeros(emb_dim))
+# 文本生成方法 贪心解码（greedy decoding）
+def generate_text_simple(model, idx, max_new_tokens, context_size):
+    # idx is (batch_size, n_tokens) array of indices in the current context
+    for _ in range(max_new_tokens): # 一次循环生成 1 个新 token ID，一共生成 max_new_tokens 个 token IDs
 
-    def forward(self, x):
-        mean = x.mean(dim=-1, keepdim=True)
-        var = x.var(dim=-1, keepdim=True, unbiased=False)
-        norm_x = (x - mean) / torch.sqrt(var + self.eps)
-        return self.scale * norm_x + self.shift
+        # Crop current context if it exceeds the supported context size
+        # E.g., if LLM supports only 5 tokens, and the context size is 10
+        # then only the last 5 tokens are used as context
+        # idx是一个batch 当idx中每个sample长度小于context_size时会直接返回整个原始序列（即batch不Crop）
+        idx_cond = idx[:, -context_size:]
 
-# FeedForward类
-class FeedForward(nn.Module):
-    def __init__(self, cfg):
-        super().__init__()
-        self.layers = nn.Sequential(
-            nn.Linear(cfg["emb_dim"], 4 * cfg["emb_dim"]),
-            GELU(),
-            nn.Linear(4 * cfg["emb_dim"], cfg["emb_dim"]),
-        )
+        # Get the predictions 输出 logits 张量，shape `[batch_size, seq_len, vocab_size]`
+        with torch.no_grad():
+            logits = model(idx_cond)
 
-    def forward(self, x):
-        return self.layers(x)
+        # Focus only on the last time step(即每个sample最后一个token对应的logits向量)
+        # (batch_size, n_tokens, vocab_size) becomes (batch_size, vocab_size)
+        logits = logits[:, -1, :]
 
-# GELU类
-class GELU(nn.Module):
-    def __init__(self):
-        super().__init__()
+        # Apply softmax to get probabilities
+        # 贪心解码可以省略 softmax，因为 argmax 找最大值，softmax 不会改变最大值的位置，只是数值缩放。
+        # probas = torch.softmax(logits, dim=-1)  # (batch_size, vocab_size)
 
-    def forward(self, x):
-        return 0.5 * x * (1 + torch.tanh(
-            torch.sqrt(torch.tensor(2.0 / torch.pi)) *
-            (x + 0.044715 * torch.pow(x, 3))
-        ))
+        # Get the idx of the vocab entry with the highest probability value
+        idx_next = torch.argmax(logits, dim=-1, keepdim=True)  # (batch_size, 1)
+
+        # Append sampled index to the running sequence
+        idx = torch.cat((idx, idx_next), dim=1)  # (batch_size, n_tokens+1)
+
+    return idx
