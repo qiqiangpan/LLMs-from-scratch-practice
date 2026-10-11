@@ -32,6 +32,8 @@ class GPTModel(nn.Module):
         batch_size, seq_len = in_idx.shape
         tok_embeds = self.tok_emb(in_idx)
         pos_embeds = self.pos_emb(torch.arange(seq_len, device=in_idx.device))
+        # `device=in_idx.device`：`torch.arange(seq_len)` 生成的位置索引序列（张量）
+        # 和输入张量 `in_idx` 放在同一个设备上（同 CPU / 同一张 GPU 卡）
         x = tok_embeds + pos_embeds  # Shape [batch_size, num_tokens, emb_size]
         x = self.drop_emb(x)
         x = self.trf_blocks(x)
@@ -183,7 +185,7 @@ def generate_text_simple(model, idx, max_new_tokens, context_size):
         # Crop current context if it exceeds the supported context size
         # E.g., if LLM supports only 5 tokens, and the context size is 10
         # then only the last 5 tokens are used as context
-        # idx是一个batch 当idx中每个sample长度小于context_size时会直接返回整个原始序列（即batch不Crop）
+        # idx是一个batch 当idx中每个sample长度小于context_size时会直接返回整个原始序列（即 batch 不 Crop）
         idx_cond = idx[:, -context_size:]
 
         # Get the predictions 输出 logits 张量，shape `[batch_size, seq_len, vocab_size]`
