@@ -1,7 +1,7 @@
 # Multi‑Head‑Attention 完整演算笔记
 > 实验条件
 > - torch seed = 123
-> - 输入 batch shape：`[2, 6, 3]`，2条完全相同样本，6个token，输入维度3
+> - 输入 batch shape：`[2, 6, 3]`，2条完全相同样本，6个token，嵌入维度3
 > - 超参：`d_in=3, d_out=2, num_heads=2, head_dim = d_out//num_heads = 1, context_length=6, dropout=0.0, qkv_bias=False`
 > - 因果自注意力（带上三角掩码，不能看到未来token）
 
