@@ -7,6 +7,7 @@ import torch
 import tiktoken
 from torch.utils.data import Dataset, DataLoader
 
+# 函数返回 dataloader 为迭代对象 (iterable)，每个元素为元组(input_batch, target_batch)
 def create_dataloader_v1(txt, batch_size=4, max_length=256,
                          stride=128, shuffle=True, drop_last=True,
                          num_workers=0):
