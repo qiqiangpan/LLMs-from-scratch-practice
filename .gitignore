@@ -1,3 +1,4 @@
 # 完整忽略整个 .idea 文件夹
 .idea/
 __pycache__/
+loss-plot.pdf
