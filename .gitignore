@@ -3,3 +3,5 @@
 __pycache__/
 loss-plot.pdf
 temperature-plot.pdf
+model.pth
+model_and_optimizer.pth
